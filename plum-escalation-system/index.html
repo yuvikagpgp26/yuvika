@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plum Escalation Command Center</title>
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <!-- Demo Banner -->
+  <div class="demo-banner">
+    ℹ️ Demo Mode — Using realistic dummy data. Live API integration coming soon. <a href="#">Learn more</a>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">
+        <div class="logo-dot"></div>
+        <span class="logo-text">PLUM ESCALATION CENTER</span>
+      </div>
+    </div>
+    <div class="header-center">
+      <span id="user-name">Avik Bhandari · SVP Account Management</span>
+      <span style="margin-left: 12px;">📅 <span id="current-date"></span></span>
+    </div>
+    <div class="header-right">
+      <div class="live-badge">
+        <div class="live-dot"></div>
+        <span id="live-status">LIVE</span>
+      </div>
+      <span style="font-size: 11px; color: var(--text-secondary);" id="last-update">Last updated: just now</span>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs-container">
+    <button class="tab-btn active" data-tab="client-escalations">
+      🔴 Client Escalations <span class="tab-count" id="client-count">67</span>
+    </button>
+    <button class="tab-btn" data-tab="employee-escalations">
+      🟣 Employee Escalations <span class="tab-count" id="employee-count">23</span>
+    </button>
+  </div>
+
+  <!-- Main Container -->
+  <div class="main-container">
+    <!-- TAB 1: CLIENT ESCALATIONS -->
+    <div class="tab-content active" id="client-escalations">
+      <!-- KPI Cards Row 1 -->
+      <div class="kpi-grid">
+        <div class="kpi-card info" style="--accent-color: var(--accent-blue);">
+          <div class="kpi-label">Total Open</div>
+          <div class="kpi-value" id="kpi-total">67</div>
+          <div class="kpi-sub">tickets</div>
+        </div>
+        <div class="kpi-card danger" style="--accent-color: var(--accent-red);">
+          <div class="kpi-label">P1 Critical</div>
+          <div class="kpi-value danger" id="kpi-p1">12</div>
+          <div class="kpi-sub">🔴 urgent</div>
+        </div>
+        <div class="kpi-card warning" style="--accent-color: var(--accent-orange);">
+          <div class="kpi-label">Unassigned</div>
+          <div class="kpi-value warning" id="kpi-unassigned">8</div>
+          <div class="kpi-sub">⚠️ action</div>
+        </div>
+        <div class="kpi-card danger" style="--accent-color: var(--accent-red);">
+          <div class="kpi-label">SLA Breached</div>
+          <div class="kpi-value danger" id="kpi-breach">5</div>
+          <div class="kpi-sub">🚨 now</div>
+        </div>
+        <div class="kpi-card success" style="--accent-color: var(--accent-green);">
+          <div class="kpi-label">CSAT (30d)</div>
+          <div class="kpi-value success" id="kpi-csat">78%</div>
+          <div class="kpi-sub">past 30d</div>
+        </div>
+      </div>
+
+      <!-- Second Row Panels -->
+      <div class="panels-grid">
+        <div class="panel">
+          <div class="panel-title">TOP ESCALATIONS <a href="#">View All →</a></div>
+          <div id="top-escalations"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">TOP SOLVERS</div>
+          <div style="font-size: 10px; color: var(--text-secondary); margin-bottom: 8px; font-weight: 600; text-transform: uppercase;">This Week</div>
+          <div id="top-solvers"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">CHANNEL SPLIT</div>
+          <div id="channel-split"></div>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Search by company, sender, or message...">
+        </div>
+        <select class="filter-select" id="filter-priority">
+          <option value="">All Priorities</option>
+          <option value="P1-Critical">🔴 P1 Critical</option>
+          <option value="P2-High">🟠 P2 High</option>
+          <option value="P3-Medium">🟡 P3 Medium</option>
+          <option value="P4-Low">⚪ P4 Low</option>
+        </select>
+        <select class="filter-select" id="filter-status">
+          <option value="">All Status</option>
+          <option value="New">New</option>
+          <option value="Unread">Unread</option>
+          <option value="In Review">In Review</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Resolved">Resolved</option>
+          <option value="Blocked">Blocked</option>
+        </select>
+        <select class="filter-select" id="filter-channel">
+          <option value="">All Channels</option>
+          <option value="Email">Email</option>
+          <option value="Slack">Slack</option>
+          <option value="WhatsApp">WhatsApp</option>
+        </select>
+        <select class="filter-select" id="filter-type">
+          <option value="">All Types</option>
+          <option value="escalation">🚨 Escalation</option>
+          <option value="routine">📋 Routine</option>
+          <option value="new_enquiry">🆕 New Enquiry</option>
+          <option value="renewal">🔄 Renewal</option>
+        </select>
+        <select class="filter-select" id="filter-account">
+          <option value="">All Accounts</option>
+          <option value="Enterprise">Enterprise</option>
+          <option value="Mid-Market">Mid-Market</option>
+          <option value="SMB">SMB</option>
+        </select>
+        <button class="btn-clear-filters" id="clear-filters">Clear Filters</button>
+        <span class="filter-count">Showing <strong id="filtered-count">0</strong> items</span>
+      </div>
+
+      <!-- Escalation Feed -->
+      <div class="feed-container" id="escalations-feed"></div>
+
+      <!-- Pagination -->
+      <div class="pagination" id="pagination"></div>
+
+      <!-- Metrics Section -->
+      <div class="metrics-section">
+        <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 16px;">📊 Success Metrics (Last 30 Days)</h3>
+        <div class="metrics-grid" id="metrics-grid"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: EMPLOYEE ESCALATIONS -->
+    <div class="tab-content" id="employee-escalations">
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card purple" style="--accent-color: var(--accent-purple);">
+          <div class="kpi-label">Internal Flags</div>
+          <div class="kpi-value" id="employee-kpi-total">23</div>
+          <div class="kpi-sub">total</div>
+        </div>
+        <div class="kpi-card warning" style="--accent-color: var(--accent-orange);">
+          <div class="kpi-label">Awaiting Avik</div>
+          <div class="kpi-value warning" id="employee-kpi-awaiting">7</div>
+          <div class="kpi-sub">needs you</div>
+        </div>
+        <div class="kpi-card danger" style="--accent-color: var(--accent-red);">
+          <div class="kpi-label">Blockers</div>
+          <div class="kpi-value danger" id="employee-kpi-blockers">4</div>
+          <div class="kpi-sub">team stuck</div>
+        </div>
+        <div class="kpi-card warning" style="--accent-color: var(--accent-orange);">
+          <div class="kpi-label">Handoffs Pending</div>
+          <div class="kpi-value warning" id="employee-kpi-handoffs">3</div>
+          <div class="kpi-sub">cover now</div>
+        </div>
+        <div class="kpi-card danger" style="--accent-color: var(--accent-red);">
+          <div class="kpi-label">Capacity Alerts</div>
+          <div class="kpi-value danger" id="employee-kpi-capacity">2</div>
+          <div class="kpi-sub">at limit</div>
+        </div>
+      </div>
+
+      <!-- AM Load Grid -->
+      <div style="margin-bottom: 20px;">
+        <h3 style="font-size: 13px; font-weight: 600; margin-bottom: 12px;">Account Manager Capacity</h3>
+        <div class="am-grid" id="am-grid"></div>
+      </div>
+
+      <!-- Employee Feed -->
+      <div class="filter-bar" style="margin-bottom: 16px;">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="employee-search" placeholder="Search employee escalations...">
+        </div>
+        <select class="filter-select" id="employee-filter-type">
+          <option value="">All Types</option>
+          <option value="awaiting_decision">Awaiting Decision</option>
+          <option value="blocker">Blocker</option>
+          <option value="handoff">Handoff</option>
+          <option value="capacity_alert">Capacity Alert</option>
+          <option value="system_issue">System Issue</option>
+          <option value="sensitive_client">Sensitive Client</option>
+        </select>
+        <span class="filter-count">Showing <strong id="employee-filtered-count">0</strong> items</span>
+      </div>
+
+      <div class="feed-container" id="employee-feed"></div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div class="notification-toast" id="notification-toast">
+    <span class="toast-icon">🚨</span>
+    <div class="toast-content">
+      <div class="toast-title" id="toast-title">New Escalation</div>
+      <div class="toast-body" id="toast-body">Critical issue from enterprise client</div>
+    </div>
+    <button class="toast-close" onclick="closeNotification()">✕</button>
+  </div>
+
+  <!-- Modal for Full Message View -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">Escalation Details</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section">
+          <div class="modal-section-title">Full Message</div>
+          <div class="message-body" id="modal-message-body"></div>
+        </div>
+        <div class="modal-section" id="modal-ask-section" style="display:none;">
+          <div class="modal-section-title">What's Needed</div>
+          <div style="background: rgba(88,166,255,0.08); border: 1px solid rgba(88,166,255,0.2); border-radius: 6px; padding: 12px; font-size: 13px; color: var(--text-primary);">
+            <span id="modal-ask"></span>
+          </div>
+        </div>
+        <div class="modal-section" id="modal-suggestion-section" style="display:none;">
+          <div class="modal-section-title">AI Suggested Reply</div>
+          <div style="margin-bottom: 12px;">
+            <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">Subject:</div>
+            <input type="text" id="modal-reply-subject" style="width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; padding: 8px; color: var(--text-primary); font-family: 'DM Sans', sans-serif; font-size: 12px;">
+          </div>
+          <div>
+            <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">Message:</div>
+            <textarea class="reply-textarea" id="modal-reply-body" placeholder="Draft your reply..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+        <button class="btn btn-primary" onclick="sendReply()">Send Reply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="data/seed_data.js"></script>
+  <script src="data/employee_profiles.js"></script>
+  <script src="js/data-generator.js"></script>
+  <script src="js/owner-assignment.js"></script>
+  <script src="js/ai-layer.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
